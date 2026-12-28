@@ -7,11 +7,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.LruCache
-import com.hierynomus.smbj.share.File
 import java.util.concurrent.Executors
 
 /** Sorgente per MediaMetadataRetriever che legge da SMB con una piccola cache a blocchi. */
-class SmbMediaDataSource(private val file: File, private val fileSize: Long) : MediaDataSource() {
+class SmbMediaDataSource(private val file: SmbFile, private val fileSize: Long) : MediaDataSource() {
     private val block = 256 * 1024
     private val cache = object : LinkedHashMap<Long, ByteArray>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, ByteArray>?): Boolean = size > 24
@@ -67,7 +66,7 @@ class ThumbnailLoader(
     @Volatile private var wanted = -1L
     @Volatile private var released = false
     private var retriever: MediaMetadataRetriever? = null
-    private var file: File? = null
+    private var file: SmbFile? = null
     private var failed = false
 
     private fun bucket(posMs: Long) = (posMs / 10_000L) * 10_000L

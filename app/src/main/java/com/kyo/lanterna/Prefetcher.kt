@@ -14,6 +14,9 @@ import java.util.concurrent.atomic.AtomicLong
 object SmbStats {
     /** Byte totali letti dal server (per calcolare la velocità nel pannello info). */
     val bytesRead = AtomicLong()
+
+    /** Quante volte una lettura caduta è ripartita da sola con una nuova connessione. */
+    val reconnects = AtomicLong()
 }
 
 /**

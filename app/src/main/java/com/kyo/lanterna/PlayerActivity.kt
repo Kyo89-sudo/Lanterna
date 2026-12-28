@@ -130,6 +130,7 @@ class PlayerActivity : AppCompatActivity() {
     private var lastBytes = 0L
     private var lastTime = 0L
     private var rebuffers = 0
+    private var reconnectsAtStart = 0L
     private var lastRebufferAt = ""
 
     // ---------------- avvio ----------------
@@ -234,7 +235,9 @@ class PlayerActivity : AppCompatActivity() {
         val preset = Store.bufferPreset()
 
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(30_000, 600_000, 5_000, 8_000)
+            // minimo = massimo: ricarica di continuo e resta sempre pieno. Con un minimo di 30 s
+            // si lasciava svuotare fino a 30 s prima di tornare a leggere dalla rete.
+            .setBufferDurationsMs(600_000, 600_000, 5_000, 8_000)
             .setTargetBufferBytes(preset.playerMb * 1024 * 1024)
             .setPrioritizeTimeOverSizeThresholds(false)
             .setBackBuffer(20_000, false)
@@ -268,6 +271,8 @@ class PlayerActivity : AppCompatActivity() {
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
                 true
             )
+            // tiene il Wi-Fi a piena potenza durante la riproduzione (niente risparmio energetico)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
 
         p.addAnalyticsListener(object : AnalyticsListener {
@@ -362,6 +367,7 @@ class PlayerActivity : AppCompatActivity() {
         chapters = emptyList()
         mkvFps = 0f
         rebuffers = 0
+        reconnectsAtStart = SmbStats.reconnects.get()
         lastRebufferAt = ""
         seekTarget = -1L
         hideNextCard()
@@ -1032,6 +1038,7 @@ class PlayerActivity : AppCompatActivity() {
             append("Capitoli:         ${chapters.size}\n")
             append("Rebuffering:      $rebuffers")
             if (lastRebufferAt.isNotEmpty()) append("  (ultimo a $lastRebufferAt)")
+            append("\nRiconnessioni SMB: ${SmbStats.reconnects.get() - reconnectsAtStart}")
         }
     }
 

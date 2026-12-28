@@ -7,8 +7,6 @@ import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
-import com.hierynomus.msfscc.fileinformation.FileStandardInformation
-import com.hierynomus.smbj.share.File
 import java.io.IOException
 
 /** Sorgente dati ExoPlayer che legge da SMB passando per il Prefetcher. */
@@ -19,7 +17,7 @@ class SmbDataSource : BaseDataSource(/* isNetwork = */ true) {
     }
 
     private var uri: Uri? = null
-    private var file: File? = null
+    private var file: SmbFile? = null
     private var prefetcher: Prefetcher? = null
     private var bytesRemaining = 0L
     private var opened = false
@@ -42,7 +40,7 @@ class SmbDataSource : BaseDataSource(/* isNetwork = */ true) {
         file = f
 
         val size = try {
-            f.getFileInformation(FileStandardInformation::class.java).endOfFile
+            f.size
         } catch (e: Exception) {
             throw DataSourceException(IOException(e.message, e), PlaybackException.ERROR_CODE_IO_UNSPECIFIED)
         }
